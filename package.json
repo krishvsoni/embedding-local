@@ -1,5 +1,5 @@
 {
-  "name": "eval-llm",
+  "name": "embedding-llm",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -17,8 +17,7 @@
     "axios": "^1.11.0",
     "cheerio": "^1.1.2",
     "dotenv": "^17.2.1",
-    "pg": "^8.13.1",
-    "promptfoo": "^0.117.5"
+    "pg": "^8.13.1"
   },
   "devDependencies": {
     "@types/cheerio": "^0.22.35",
