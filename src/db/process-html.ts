@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import * as cheerio from 'cheerio';
 import { Client } from 'pg';
-
+import dotenv from 'dotenv';
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 const DATABASE_URL = process.env.DATABASE_URL;
 const pgClient = new Client({ connectionString: DATABASE_URL });
 
@@ -113,7 +114,7 @@ async function embedText(text: string): Promise<number[]> {
     const response = await fetch('https://openrouter.ai/api/v1/embeddings', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY || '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'}`,
+        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': 'https://eval-llm.local',
         'X-Title': 'Eval LLM Project'
