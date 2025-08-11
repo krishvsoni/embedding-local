@@ -1,0 +1,27 @@
+{
+  "name": "eval-llm",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "tsc -b && node dist/index.js",
+    "build": "tsc -b",
+    "process-html": "tsc -b && node dist/db/pipeline.js",
+    "extract-text": "tsc -b && node dist/db/extract-text.js",
+    "generate-embeddings": "tsc -b && node dist/db/generate-embeddings.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "axios": "^1.11.0",
+    "cheerio": "^1.1.2",
+    "dotenv": "^17.2.1",
+    "pg": "^8.13.1",
+    "promptfoo": "^0.117.5"
+  },
+  "devDependencies": {
+    "@types/cheerio": "^0.22.35",
+    "@types/pg": "^8.15.5"
+  }
+}

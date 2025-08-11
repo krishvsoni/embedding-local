@@ -1,0 +1,20 @@
+# Run postgresql locally without supabase
+version: '3.8'
+
+services:
+  pgvector-db:
+    image: ankane/pgvector
+    container_name: pgvector-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: 
+      POSTGRES_USER: 
+      POSTGRES_PASSWORD: 
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+
+volumes:
+  pgvector_data:

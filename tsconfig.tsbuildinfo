@@ -1,0 +1,1 @@
+{"root":["./src/index.ts","./src/db/extract-text.ts","./src/db/generate-embeddings-fixed.ts","./src/db/generate-embeddings-local.ts","./src/db/index.ts","./src/db/pipeline.ts","./src/db/process-all-embeddings.ts","./src/db/process-html.ts"],"version":"5.8.2"}
