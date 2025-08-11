@@ -1,5 +1,5 @@
 {
-  "name": "embedding-llm",
+  "name": "embeddings",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
