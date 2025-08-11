@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import * as cheerio from 'cheerio';
 import { Client } from 'pg';
+import { embedText } from './generate-embeddings-local';
 
 // Database connection setup
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -15,12 +16,16 @@ async function initDB() {
   await pgClient.connect();
   await pgClient.query(`CREATE EXTENSION IF NOT EXISTS vector`);
   await pgClient.query(`
-    CREATE TABLE IF NOT EXISTS docs (
+    CREATE TABLE IF NOT EXISTS documents_text (
       id SERIAL PRIMARY KEY,
-      path TEXT,
+      file_path TEXT UNIQUE,
       title TEXT,
       content TEXT,
-      embedding vector(1536)
+      clean_text TEXT,
+      word_count INTEGER,
+      char_count INTEGER,
+      embedding vector(1536),
+      created_at TIMESTAMP DEFAULT NOW()
     )
   `);
 }
@@ -40,52 +45,6 @@ function extractTextFromHTML(html: string) {
   };
 }
 
-async function embedText(text: string) {
-  const cleanText = text.replace(/\s+/g, ' ').trim();
-  
-  try {
-    const response = await fetch('https://openrouter.ai/api/v1/embeddings', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY }`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://eval-llm.local',
-        'X-Title': 'Eval LLM Project'
-      },
-      body: JSON.stringify({
-        model: 'openai/text-embedding-3-small',
-        input: cleanText.slice(0, 8000)
-      })
-    });
-
-    const responseText = await response.text();
-    
-    // First check if the response is HTML (indicating an error page)
-    if (responseText.trim().startsWith('<!DOCTYPE html>') || 
-        responseText.includes('<html') || 
-        responseText.includes('Model Not Found')) {
-      throw new Error(`API returned HTML error page: ${responseText.slice(0, 200)}...`);
-    }
-
-    const json = JSON.parse(responseText);
-    
-    if (!response.ok) {
-      throw new Error(`API error (${response.status}): ${json.error?.message || responseText}`);
-    }
-
-    if (!json.data?.[0]?.embedding) {
-      throw new Error('Unexpected response format - no embedding data found');
-    }
-
-    return json.data[0].embedding;
-  } catch (error) {
-    console.error('Embedding failed for text:', cleanText.slice(0, 200));
-    throw error;
-  }
-}
-
-
-// Process HTML files and save to database
 async function processFiles() {
   const files = fs.readdirSync(DATA_DIR);
 
@@ -98,21 +57,27 @@ async function processFiles() {
 
     if (!content || content.length < 50) continue;
 
-    const embedding = await embedText(content);
+    const embedding = await embedText(content, title, file);
 
     // Convert data to JSON
     const jsonData = {
-      path: file.replace(/_/g, '/').replace('.html', ''),
+      file_path: file.replace(/_/g, '/').replace('.html', ''),
       title,
       content,
+      clean_text: content, // Using content as clean_text for now
+      word_count: content.split(/\s+/).length,
+      char_count: content.length,
       embedding
     };
 
     // Save JSON data to database
     await pgClient.query(
-      `INSERT INTO docs (path, title, content, embedding)
-       VALUES ($1, $2, $3, $4)`,
-      [jsonData.path, jsonData.title, jsonData.content, jsonData.embedding]
+      `INSERT INTO documents_text (file_path, title, content, clean_text, word_count, char_count, embedding)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (file_path) DO UPDATE SET
+       title = $2, content = $3, clean_text = $4, word_count = $5, char_count = $6, embedding = $7`,
+      [jsonData.file_path, jsonData.title, jsonData.content, jsonData.clean_text, 
+       jsonData.word_count, jsonData.char_count, jsonData.embedding]
     );
 
     console.log(`✅ Saved embedding for: ${file}`);
