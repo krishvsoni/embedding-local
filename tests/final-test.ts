@@ -5,7 +5,7 @@ import { performSemanticSearch } from '../src/db/generate-embeddings-local';
 
 async function finalTest() {
   try {
-    console.log('🔍 Testing all search types...\n');
+    console.log('Testing all search types...\n');
     
     // Test 1: Semantic search (already working)
     console.log('=== Semantic Search ===');
@@ -22,7 +22,7 @@ async function finalTest() {
       search_type: 'keyword',
       limit: 3 
     });
-    console.log(`✅ Found ${keywordResults.length} keyword results`);
+    console.log(` Found ${keywordResults.length} keyword results`);
     keywordResults.forEach((r, i) => console.log(`  ${i+1}. ${r.file_path} (${r.relevance_score.toFixed(4)})`));
     
     // Test 3: Hybrid search (now fixed)
@@ -31,19 +31,19 @@ async function finalTest() {
       search_type: 'hybrid',
       limit: 5 
     });
-    console.log(`✅ Found ${hybridResults.length} hybrid results`);
+    console.log(` Found ${hybridResults.length} hybrid results`);
     hybridResults.forEach((r, i) => console.log(`  ${i+1}. ${r.file_path} (${r.relevance_score.toFixed(4)}) [${r.search_type}]`));
     
-    console.log('\n🎉 All search types are working perfectly!');
-    console.log('\n📊 Search System Status:');
-    console.log('   ✅ Semantic Search: Working');
-    console.log('   ✅ Keyword Search: Fixed (using ILIKE)'); 
-    console.log('   ✅ Hybrid Search: Fixed (simplified approach)');
-    console.log('   ✅ Database: 6,879 documents with embeddings');
-    console.log('   ✅ Performance: Fast queries, no more timeouts');
-    
+    console.log('\n All search types are working perfectly!');
+    console.log('\n Search System Status:');
+    console.log('    Semantic Search: Working');
+    console.log('    Keyword Search: Fixed (using ILIKE)'); 
+    console.log('    Hybrid Search: Fixed (simplified approach)');
+    console.log('    Database: 6,879 documents with embeddings');
+    console.log('    Performance: Fast queries, no more timeouts');
+
   } catch (error) {
-    console.error('❌ Test failed:', error);
+    console.error(' Test failed:', error);
   }
 }
 
