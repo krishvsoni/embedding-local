@@ -1,11 +1,27 @@
+/*  
+
+Author: Krish Soni
+Github: github.com/krishvsoni
+Date: August 2025
+Description: Local embedding generation script
+
+Concept: 
+Multi-Layered Semantic Understanding
+Semantic Categories (dimensions 0-39): Maps content to predefined Supabase domains
+Keyword Frequencies (40-239): Term frequency analysis with domain-specific vocabulary
+Document Structure (240-299): Code blocks, headers, links, and technical patterns
+Contextual Bigrams (300-499): Word co-occurrence for phrase-level semantics
+Intent Recognition (500-539): Query type classification (how-to, troubleshooting, examples)
+Contextual Noise (540-1535): Deterministic uniqueness while maintaining consistency
+
+*/
+
 import { Client } from 'pg';
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load environment variables from the root directory
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-// Use direct connection for heavy operations like embedding generation
 const DATABASE_URL = process.env.DATABASE_URL_DIRECT || process.env.DATABASE_URL;
 console.log('Using database connection:', DATABASE_URL ? 'Connected' : 'No URL found');
 const pgClient = new Client({ connectionString: DATABASE_URL });
